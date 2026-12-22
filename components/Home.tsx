@@ -1,20 +1,50 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { PRODUCTS, BEST_IDS, BRANDS, CAT_IMG, type Product } from "./data";
-import { eur, pct, sizesFor, CAT_TAGLINE, brandThumbs } from "./lib";
+import { PRODUCTS, BEST_IDS, BRANDS } from "./data";
+import { brandThumbs } from "./lib";
 import ProductCard from "./ProductCard";
 import ProductCarousel from "./ProductCarousel";
-import { addToCart, openCart } from "./store";
-import { consumePendingFilter, onShopFilter, type ShopFilter } from "./shop";
+import Carousel from "./Carousel";
+import { consumePendingFilter, onShopFilter, requestShopFilter, type ShopFilter } from "./shop";
 import {
-  IconTruck, IconClock, IconShield, IconReturn, IconStar, IconArrow, IconCheck, IconTag, IconBox,
+  IconTruck, IconClock, IconShield, IconReturn, IconStar, IconArrow, IconCheck,
 } from "./icons";
 
 const TABS = ["Alle", "Sneakers", "Kleding", "Jassen", "Accessoires"];
 const PER_PAGE = 8;
 const find = (id: number) => PRODUCTS.find((p) => p.id === id)!;
+
+type Slide = {
+  img: string; eager?: boolean; eyebrow: string; a: string; em: string; sub: string;
+  btns: { label: string; f: ShopFilter }[];
+};
+const SLIDES: Slide[] = [
+  {
+    img: "/hero/slide1.webp", eager: true, eyebrow: "Sneakers & iconen",
+    a: "Ontdek de beste", em: "sneakers", sub: "De nieuwste drops uit de topcollecties, direct uit voorraad leverbaar.",
+    btns: [{ label: "Shop sneakers", f: { cat: "Sneakers" } }, { label: "Shop slippers", f: { cat: "Sneakers", sub: "Slippers" } }],
+  },
+  {
+    img: "/hero/slide2.webp", eyebrow: "Marca Fashion",
+    a: "De meest exclusieve", em: "kleding", sub: "De nieuwste collectie merkkleding, van de allerbeste kwaliteit.",
+    btns: [{ label: "Shop t-shirts", f: { cat: "Kleding", sub: "T-Shirts" } }, { label: "Shop kleding", f: { cat: "Kleding" } }],
+  },
+  {
+    img: "/hero/slide3.webp", eyebrow: "Bestsellers",
+    a: "Bekijk de", em: "bestsellers", sub: "Waar iedereen mee wegloopt, nu scherp geprijsd.",
+    btns: [{ label: "Shop alles", f: { cat: "Alle" } }, { label: "Shop sale", f: { cat: "Alle", sale: true } }],
+  },
+];
+
+const CATS6 = [
+  { label: "Sneakers", img: "/cats/sneakers.webp", tag: "Streetwear meets luxury", f: { cat: "Sneakers" } as ShopFilter },
+  { label: "T-Shirts", img: "/cats/tshirts.webp", tag: "Premium essentials", f: { cat: "Kleding", sub: "T-Shirts" } as ShopFilter },
+  { label: "Truien & Hoodies", img: "/cats/truien.webp", tag: "Warm en iconisch", f: { cat: "Kleding", sub: "Truien & Hoodies" } as ShopFilter },
+  { label: "Jassen", img: "/cats/jassen.webp", tag: "Iconic outerwear", f: { cat: "Jassen" } as ShopFilter },
+  { label: "Accessoires", img: "/cats/tassen.webp", tag: "De finishing touch", f: { cat: "Accessoires" } as ShopFilter },
+  { label: "Dames", img: "/cats/dames.webp", tag: "Exclusief voor haar", f: { cat: "Alle", gender: "dames" } as ShopFilter },
+];
 
 const REVIEWS = [
   { t: "Snelle levering en de kwaliteit is echt top. Mijn Dior sneakers zitten perfect.", n: "Sanne V.", c: "Amsterdam" },
@@ -25,36 +55,43 @@ const REVIEWS = [
   { t: "Binnen 2 dagen in huis en gratis verzonden. Service zoals het hoort.", n: "Deniz A.", c: "Groningen" },
 ];
 
-function Stars({ size = 15 }: { size?: number }) {
-  return <span className="stars">{Array.from({ length: 5 }).map((_, i) => <IconStar key={i} size={size} />)}</span>;
+function Stars({ size = 15, green = false }: { size?: number; green?: boolean }) {
+  return <span className={`stars${green ? " green" : ""}`}>{Array.from({ length: 5 }).map((_, i) => <IconStar key={i} size={size} />)}</span>;
 }
 
 export default function Home() {
   const [cat, setCat] = useState("Alle");
   const [brand, setBrand] = useState<string | null>(null);
   const [sub, setSub] = useState<string | null>(null);
+  const [gender, setGender] = useState<"heren" | "dames" | null>(null);
   const [saleOnly, setSaleOnly] = useState(false);
   const [sort, setSort] = useState("rec");
   const [visible, setVisible] = useState(PER_PAGE);
   const shopRef = useRef<HTMLDivElement>(null);
 
-  const hero = find(26869);
-  const deal = find(35233);
-  const [dealSize, setDealSize] = useState("42");
+  const [slide, setSlide] = useState(0);
   const [news, setNews] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
   const bestsellers = useMemo(() => BEST_IDS.map(find), []);
-  const newest = useMemo(() => [...PRODUCTS].sort((a, b) => b.id - a.id).slice(0, 12), []);
-  const brandTiles = useMemo(() => brandThumbs(12), []);
+  const brandTiles = useMemo(() => brandThumbs(16), []);
 
-  // apply filters requested from nav / tiles
+  // hero auto-advance
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    const t = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 6000);
+    return () => clearInterval(t);
+  }, []);
+
+  // apply filters from nav / tiles
   useEffect(() => {
     const apply = (f: ShopFilter | null) => {
       if (!f) return;
       if (f.cat !== undefined) setCat(f.cat || "Alle");
       setSub(f.sub ?? null);
       setBrand(f.brand ?? null);
+      setGender(f.gender ?? null);
       setSaleOnly(!!f.sale);
       setVisible(PER_PAGE);
       requestAnimationFrame(() => shopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -66,9 +103,10 @@ export default function Home() {
   const catProducts = useMemo(() => {
     let list = cat === "Alle" ? PRODUCTS : PRODUCTS.filter((p) => p.g === cat);
     if (sub) list = list.filter((p) => p.sub === sub);
+    if (gender) list = list.filter((p) => (gender === "dames" ? p.dames : p.heren));
     if (saleOnly) list = list.filter((p) => p.on_sale);
     return list;
-  }, [cat, sub, saleOnly]);
+  }, [cat, sub, gender, saleOnly]);
 
   const brandChips = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -84,38 +122,54 @@ export default function Home() {
     return list;
   }, [catProducts, brand, sort]);
 
-  const filtersActive = cat !== "Alle" || brand !== null || sub !== null || saleOnly;
+  const filtersActive = cat !== "Alle" || brand !== null || sub !== null || saleOnly || gender !== null;
 
-  function selectCat(c: string) { setCat(c); setBrand(null); setSub(null); setSaleOnly(false); setVisible(PER_PAGE); }
+  function selectCat(c: string) { setCat(c); setBrand(null); setSub(null); setGender(null); setSaleOnly(false); setVisible(PER_PAGE); }
   function selectBrand(b: string) { setBrand((p) => (p === b ? null : b)); setVisible(PER_PAGE); }
   function goShop(f: ShopFilter) {
-    setCat(f.cat || "Alle"); setSub(f.sub ?? null); setBrand(f.brand ?? null); setSaleOnly(!!f.sale); setVisible(PER_PAGE);
+    requestShopFilter(f);
     requestAnimationFrame(() => shopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  const dealPct = pct(deal);
-
   return (
     <>
-      {/* 1. HERO */}
+      {/* 1. HERO CAROUSEL */}
       <section className="hero">
-        <div className="hero-bg">
-          <img src={`/${hero.img}`} alt="Marca Fashion winter collectie" fetchPriority="high" />
+        <div className="hero-slides">
+          {SLIDES.map((s, i) => (
+            <div className={`hslide${i === slide ? " on" : ""}`} key={i} aria-hidden={i !== slide}>
+              <img src={s.img} alt="" fetchPriority={s.eager ? "high" : "auto"} loading={s.eager ? "eager" : "lazy"} />
+            </div>
+          ))}
+          <div className="hero-veil" />
         </div>
-        <div className="hero-inner">
-          <p className="eyebrow rv">Nieuwe collectie · Winter 2026</p>
-          <h1 className="rv d1">Luxury never<br /><span className="ital">goes out of fashion.</span></h1>
-          <p className="hero-sub rv d2">De grootste merken, scherp geprijsd. Gratis verzending vanaf € 100.</p>
-          <div className="hero-cta rv d3">
-            <button className="btn btn-gold" onClick={() => goShop({ cat: "Alle" })}>Shop de collectie</button>
-            <a href="#brands" className="btn btn-outlight">Ontdek merken</a>
+
+        <div className="wrap hero-inner">
+          <div className="hero-text" key={slide}>
+            <div className="hero-rev"><Stars size={15} green /> <span><b>1.000+</b> tevreden klanten</span></div>
+            <p className="eyebrow">{SLIDES[slide].eyebrow}</p>
+            <h1>{SLIDES[slide].a} <span className="ital gold-l">{SLIDES[slide].em}</span></h1>
+            <p className="hero-sub">{SLIDES[slide].sub}</p>
+            <div className="hero-cta">
+              <button className="btn btn-gold" onClick={() => goShop(SLIDES[slide].btns[0].f)}>{SLIDES[slide].btns[0].label}</button>
+              <button className="btn btn-outlight" onClick={() => goShop(SLIDES[slide].btns[1].f)}>{SLIDES[slide].btns[1].label}</button>
+            </div>
           </div>
-          <div className="hero-trust rv d4"><Stars size={15} /> <span>4,8 · Trustpilot</span></div>
+
+          <div className="hero-usps">
+            <div className="husp"><span className="husp-ic"><IconShield size={18} /></span> Veilig betalen met iDEAL</div>
+            <div className="husp"><span className="husp-ic"><IconClock size={18} /></span> Voor 17:00 besteld, morgen in huis</div>
+          </div>
         </div>
-        <a href="#usp" className="scroll-ind" aria-label="Scroll naar beneden"><IconArrow size={24} style={{ transform: "rotate(90deg)" }} /></a>
+
+        <div className="hero-dots">
+          {SLIDES.map((_, i) => (
+            <button key={i} className={`hdot${i === slide ? " on" : ""}`} aria-label={`Slide ${i + 1}`} onClick={() => setSlide(i)} />
+          ))}
+        </div>
       </section>
 
-      {/* 2. USP STRIP */}
+      {/* 2. TRUST STRIP */}
       <section className="trust" id="usp">
         <div className="wrap">
           <div className="trust-grid">
@@ -134,45 +188,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. SHOP PER CATEGORIE */}
-      <section className="sec-tight">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <p className="eyebrow">Categorieën</p>
-            <h2>Shop per <span className="ital gold">categorie</span></h2>
-          </div>
-          <div className="cat-grid">
-            {(["Sneakers", "Kleding", "Jassen", "Accessoires"] as const).map((c, i) => (
-              <button key={c} className={`cat-card rv d${i + 1}`} onClick={() => goShop({ cat: c })} aria-label={`Shop ${c}`}>
-                <img src={`/${CAT_IMG[c]}`} alt={c} loading="lazy" />
-                <div className="cat-body">
-                  <h3>{c}</h3>
-                  <span>{CAT_TAGLINE[c]}</span>
-                  <span className="link-arrow">Shop nu <IconArrow size={15} /></span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. BESTSELLERS CAROUSEL */}
-      <section className="sec-tight" style={{ background: "var(--cream)" }}>
-        <div className="wrap">
-          <div className="sec-head left rv">
-            <div>
-              <p className="eyebrow">Bestsellers</p>
-              <h2>Waar iedereen <span className="ital gold">mee wegloopt</span></h2>
-            </div>
-            <button className="link-arrow" onClick={() => goShop({ cat: "Alle" })}>Bekijk alles <IconArrow size={15} /></button>
-          </div>
-        </div>
-        <div className="wrap-wide rv">
-          <ProductCarousel products={bestsellers} eager />
-        </div>
-      </section>
-
-      {/* 5. COLLECTION (filterable) */}
+      {/* 3. SHOP OP MERK & STIJL (filterable) */}
       <section className="sec" id="shop" ref={shopRef} style={{ scrollMarginTop: "var(--topH)" }}>
         <div className="wrap">
           <div className="sec-head rv">
@@ -191,13 +207,14 @@ export default function Home() {
           <div className="chips rv">
             {brandChips.map(({ brand: b, n }) => (
               <button key={b} className={`chip${brand === b ? " active" : ""}`} onClick={() => selectBrand(b)}>
-                {b} <span className="ct">({n})</span>
+                {b} <span className="ct">{n}</span>
               </button>
             ))}
           </div>
 
-          {(sub || brand || saleOnly) && (
+          {(sub || brand || saleOnly || gender) && (
             <div className="active-filters rv">
+              {gender && <button className="chip clear" onClick={() => { setGender(null); setVisible(PER_PAGE); }}>{gender === "dames" ? "Dames" : "Heren"} ✕</button>}
               {sub && <button className="chip clear" onClick={() => { setSub(null); setVisible(PER_PAGE); }}>{sub} ✕</button>}
               {saleOnly && <button className="chip clear" onClick={() => { setSaleOnly(false); setVisible(PER_PAGE); }}>Sale ✕</button>}
               {brand && <button className="chip clear" onClick={() => { setBrand(null); setVisible(PER_PAGE); }}>{brand} ✕</button>}
@@ -243,100 +260,94 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. SHOP PER MERK */}
-      <section className="sec-tight" id="brands" style={{ background: "var(--cream)", scrollMarginTop: "var(--topH)" }}>
+      {/* 4. SHOP PER CATEGORIE (6 tiles, WP photos) */}
+      <section className="sec-tight" style={{ background: "var(--cream)" }}>
         <div className="wrap">
           <div className="sec-head rv">
-            <p className="eyebrow">Topmerken</p>
-            <h2>Shop per <span className="ital gold">merk</span></h2>
-            <p>De meest exclusieve namen in de mode, allemaal onder één dak.</p>
+            <p className="eyebrow">Categorieën</p>
+            <h2>Shop per <span className="ital gold">categorie</span></h2>
           </div>
-          <div className="brand-grid">
-            {brandTiles.map((b, i) => (
-              <button key={b.brand} className={`brand-tile rv d${(i % 4) + 1}`} onClick={() => goShop({ cat: "Alle", brand: b.brand })} aria-label={`Shop ${b.brand}`}>
-                <span className="bt-thumb"><img src={`/${b.img}`} alt={b.brand} loading="lazy" /></span>
-                <b>{b.brand}</b>
-                <span className="bt-ct">{b.count} {b.count === 1 ? "item" : "items"}</span>
+          <div className="cat6">
+            {CATS6.map((c, i) => (
+              <button key={c.label} className={`cat-card rv d${(i % 3) + 1}`} onClick={() => goShop(c.f)} aria-label={`Shop ${c.label}`}>
+                <img src={c.img} alt={c.label} loading="lazy" />
+                <div className="cat-body">
+                  <h3>{c.label}</h3>
+                  <span>{c.tag}</span>
+                  <span className="link-arrow">Shop nu <IconArrow size={15} /></span>
+                </div>
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. NIEUW BINNEN CAROUSEL */}
-      <section className="sec-tight">
+      {/* 5. REVIEWS (carousel) */}
+      <section className="sec">
+        <div className="wrap">
+          <div className="sec-head rv">
+            <p className="eyebrow">Reviews</p>
+            <h2>Wat onze <span className="ital gold">klanten</span> zeggen</h2>
+            <p><Stars size={16} green /> <b style={{ color: "var(--ink)" }}>4,8</b> gemiddeld · 1.000+ tevreden klanten</p>
+          </div>
+          <div className="rv">
+            <Carousel dots arrowsOnMobile>
+              {REVIEWS.map((r, i) => (
+                <div className="review" key={i}>
+                  <Stars size={16} green />
+                  <p>“{r.t}”</p>
+                  <div className="review-by">
+                    <div><b>{r.n}</b> <span>· {r.c}</span></div>
+                    <span className="verified"><IconCheck size={13} /> Geverifieerd</span>
+                  </div>
+                </div>
+              ))}
+            </Carousel>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. SHOP PER MERK (carousel) */}
+      <section className="sec-tight" id="brands" style={{ background: "var(--cream)", scrollMarginTop: "var(--topH)" }}>
         <div className="wrap">
           <div className="sec-head left rv">
             <div>
-              <p className="eyebrow">Net binnen</p>
-              <h2>Nieuw <span className="ital gold">binnen</span></h2>
+              <p className="eyebrow">Topmerken</p>
+              <h2>Shop per <span className="ital gold">merk</span></h2>
             </div>
             <button className="link-arrow" onClick={() => goShop({ cat: "Alle" })}>Bekijk alles <IconArrow size={15} /></button>
           </div>
         </div>
         <div className="wrap-wide rv">
-          <ProductCarousel products={newest} />
+          <Carousel gap={14}>
+            {brandTiles.map((b) => (
+              <button key={b.brand} className="brand-tile car-brand" onClick={() => goShop({ cat: "Alle", brand: b.brand })} aria-label={`Shop ${b.brand}`}>
+                <span className="bt-thumb"><img src={`/${b.img}`} alt={b.brand} loading="lazy" /></span>
+                <b>{b.brand}</b>
+                <span className="bt-ct">{b.count} {b.count === 1 ? "item" : "items"}</span>
+              </button>
+            ))}
+          </Carousel>
         </div>
       </section>
 
-      {/* 8. DEAL OF THE WEEK */}
-      <section className="sec deal">
-        <div className="wrap">
-          <div className="deal-grid">
-            <div className="deal-img rv">
-              {dealPct > 0 && <span className="sale-badge">-{dealPct}%</span>}
-              <img src={`/${deal.img}`} alt={deal.name} loading="lazy" />
-            </div>
-            <div className="deal-info rv d2">
-              <p className="eyebrow">Deal van de week</p>
-              <div className="deal-brand">{deal.brand}</div>
-              <h2>{deal.name}</h2>
-              <div className="deal-price">
-                <span className="now">{eur(deal.price)}</span>
-                {deal.on_sale && <span className="was">{eur(deal.regular)}</span>}
-              </div>
-              <ul className="deal-list">
-                <li><IconCheck size={17} /> 100% authentiek, gecontroleerd door experts</li>
-                <li><IconCheck size={17} /> Gratis verzending en 30 dagen retour</li>
-                <li><IconCheck size={17} /> Op voorraad, vandaag besteld morgen onderweg</li>
-              </ul>
-              <div className="field-label light">Kies je maat</div>
-              <div className="deal-sizes">
-                {sizesFor(deal.g).map((s) => (
-                  <button key={s} className={`size-chip${dealSize === s ? " active" : ""}`} onClick={() => setDealSize(s)}>{s}</button>
-                ))}
-              </div>
-              <button className="btn btn-gold" onClick={() => { addToCart(deal.id, dealSize, 1); openCart(); }}>In winkelmand</button>
-              <div className="deal-urgency"><span className="pulse" /> Tijdelijke aanbieding · nog 3 dagen geldig</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. ZO WERKT HET */}
+      {/* 7. BESTSELLERS CAROUSEL */}
       <section className="sec-tight">
         <div className="wrap">
-          <div className="sec-head rv">
-            <p className="eyebrow">Zo werkt het</p>
-            <h2>Shoppen bij <span className="ital gold">Marca</span></h2>
+          <div className="sec-head left rv">
+            <div>
+              <p className="eyebrow">Net binnen</p>
+              <h2>Bekijk de <span className="ital gold">bestsellers</span></h2>
+            </div>
+            <button className="link-arrow" onClick={() => goShop({ cat: "Alle" })}>Bekijk alles <IconArrow size={15} /></button>
           </div>
-          <div className="steps">
-            {[
-              { ic: <IconTag size={26} />, t: "20+ topmerken", s: "De hele collectie van de grootste merken, bij elkaar in één winkel." },
-              { ic: <IconBox size={26} />, t: "Scherp geprijsd", s: "Premium fashion, toegankelijk gemaakt, met wekelijks nieuwe drops." },
-              { ic: <IconTruck size={26} />, t: "Snel in huis", s: "Gratis verzending vanaf € 100, geleverd in 2 tot 5 werkdagen." },
-            ].map((x, i) => (
-              <div className={`step rv d${i + 1}`} key={x.t}>
-                <span className="step-ic">{x.ic}</span>
-                <h3>{x.t}</h3>
-                <p>{x.s}</p>
-              </div>
-            ))}
-          </div>
+        </div>
+        <div className="wrap-wide rv">
+          <ProductCarousel products={bestsellers} />
         </div>
       </section>
 
-      {/* 10. EDITORIAL */}
+      {/* 8. EDITORIAL */}
       <section className="sec" style={{ background: "var(--cream)" }}>
         <div className="wrap">
           <div className="editorial">
@@ -352,30 +363,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 11. REVIEWS */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <p className="eyebrow">Reviews</p>
-            <h2>Wat onze <span className="ital gold">klanten</span> zeggen</h2>
-          </div>
-          <div className="reviews-track">
-            {REVIEWS.map((r, i) => (
-              <div className="review rv" key={i} style={{ transitionDelay: `${(i % 3) * 0.08}s` }}>
-                <Stars size={16} />
-                <p>“{r.t}”</p>
-                <div className="review-by">
-                  <div><b>{r.n}</b> <span>· {r.c}</span></div>
-                  <span className="verified"><IconCheck size={13} /> Geverifieerd</span>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="reviews-score rv"><b>4,8/5</b> gemiddeld · Trustpilot</div>
-        </div>
-      </section>
-
-      {/* 12. NEWSLETTER */}
+      {/* 9. NEWSLETTER */}
       <section className="sec-tight news">
         <div className="wrap">
           <div className="news-inner rv">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { cartCount, subscribe, openCart } from "./store";
 import { requestShopFilter, type ShopFilter } from "./shop";
@@ -20,10 +20,7 @@ const TOPNAV = [
 const ANN = ["Gratis verzending vanaf € 100", "Levering in 2 tot 5 werkdagen", "30 dagen bedenktijd"];
 
 export default function SiteHeader() {
-  const pathname = usePathname();
   const router = useRouter();
-  const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [cart, setCart] = useState(0);
   const [gender, setGender] = useState<"heren" | "dames">("heren");
@@ -31,17 +28,6 @@ export default function SiteHeader() {
 
   const nav = useMemo(() => buildNav(gender), [gender]);
   const brands = useMemo(() => brandThumbs(14), []);
-
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => { setScrolled(window.scrollY > 40); raf = 0; });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     const sync = () => setCart(cartCount());
@@ -54,8 +40,6 @@ export default function SiteHeader() {
     return () => { document.body.style.overflow = ""; };
   }, [drawer]);
 
-  const ghost = isHome && !scrolled;
-
   function go(f: ShopFilter) {
     requestShopFilter(f);
     setDrawer(false);
@@ -64,7 +48,7 @@ export default function SiteHeader() {
 
   return (
     <>
-      <div className={`topbar ${ghost ? "ghost" : "solid"}`}>
+      <div className="topbar solid">
         <div className="announce">
           <div className="marquee" aria-hidden="true">
             {[0, 1].map((k) => (
@@ -92,7 +76,6 @@ export default function SiteHeader() {
 
             <Link href="/" className="brandmark" aria-label="Marca Fashion home">
               <img className="logo logo-dark" src="/brand/logo.png" alt="Marca Fashion" width={170} height={27} />
-              <img className="logo logo-light" src="/brand/logo-light.png" alt="Marca Fashion" width={170} height={27} />
             </Link>
 
             <div className="head-actions">

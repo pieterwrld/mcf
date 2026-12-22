@@ -3,7 +3,7 @@
 // Cross-component shop filter signalling: the nav drawer / category tiles set a
 // desired filter, the homepage shop section listens and applies it.
 
-export type ShopFilter = { cat?: string; brand?: string | null; sub?: string | null; sale?: boolean };
+export type ShopFilter = { cat?: string; brand?: string | null; sub?: string | null; sale?: boolean; gender?: "heren" | "dames" | null };
 
 let pending: ShopFilter | null = null;
 
