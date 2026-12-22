@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { IconInstagram, IconTikTok, IconSnapchat } from "./icons";
+import PayBadges from "./PayBadges";
 
 const COLS: { title: string; links: string[] }[] = [
   { title: "Shop", links: ["Sneakers", "Kleding", "Jassen", "Accessoires", "Sale", "Nieuwe collectie"] },
   { title: "Klantenservice", links: ["Verzending & levering", "Retourneren", "Maattabel", "Contact", "FAQ"] },
   { title: "Over Marca", links: ["Over ons", "Trustpilot reviews", "Instagram", "TikTok"] },
 ];
-
-const PAY = ["iDEAL", "Bancontact", "VISA", "Mastercard", "Apple Pay"];
 
 export default function SiteFooter() {
   const [open, setOpen] = useState<number | null>(null);
@@ -20,13 +19,13 @@ export default function SiteFooter() {
       <div className="wrap">
         <div className="footer-top">
           <div className="footer-brand">
-            <Link href="/" className="brandmark">
-              <span className="word">MARCA <b>FASHION</b></span>
-              <small>Luxury Fashion</small>
+            <Link href="/" className="brandmark footer-logo" aria-label="Marca Fashion">
+              <img src="/brand/logo-light.png" alt="Marca Fashion" width={190} height={30} />
             </Link>
             <p>Premium fashion en de meest exclusieve merken, zorgvuldig geselecteerd en met gratis verzending bezorgd in heel Nederland en België.</p>
-            <div className="pay-icons">
-              {PAY.map((p) => <span key={p} className="pay">{p}</span>)}
+            <div className="pay-block">
+              <span className="pay-label">Veilig betalen met</span>
+              <PayBadges />
             </div>
           </div>
 

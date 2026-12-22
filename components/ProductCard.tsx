@@ -1,43 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { Product } from "./data";
 import { eur, pct } from "./lib";
-import { isWished, toggleWish } from "./store";
-import { IconHeart } from "./icons";
 
 export default function ProductCard({ p, eager = false }: { p: Product; eager?: boolean }) {
-  const [wished, setWished] = useState(false);
-  useEffect(() => {
-    setWished(isWished(p.id));
-  }, [p.id]);
-
   const discount = pct(p);
-
   return (
-    <article className="card">
-      <Link href={`/product/${p.id}`} className="card-img" aria-label={p.name}>
+    <Link href={`/product/${p.id}`} className="card" aria-label={p.name}>
+      <div className="card-img">
         {p.on_sale && discount > 0 && <span className="sale-badge">-{discount}%</span>}
-        <img
-          src={`/${p.img}`}
-          alt={p.name}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-        />
-      </Link>
-      <button
-        className={`wish-btn${wished ? " on" : ""}`}
-        aria-label="Voeg toe aan verlanglijst"
-        onClick={() => setWished(toggleWish(p.id))}
-      >
-        <IconHeart size={17} filled={wished} />
-      </button>
+        <img src={`/${p.img}`} alt={p.name} loading={eager ? "eager" : "lazy"} decoding="async" />
+      </div>
       <div className="card-body">
         <div className="card-brand">{p.brand}</div>
-        <Link href={`/product/${p.id}`}>
-          <h3 className="card-name">{p.name}</h3>
-        </Link>
+        <h3 className="card-name">{p.name}</h3>
         <div className="card-price">
           {p.on_sale ? (
             <>
@@ -48,10 +25,7 @@ export default function ProductCard({ p, eager = false }: { p: Product; eager?: 
             <span>{eur(p.price)}</span>
           )}
         </div>
-        <Link href={`/product/${p.id}`} className="card-cta">
-          Bekijk product
-        </Link>
       </div>
-    </article>
+    </Link>
   );
 }

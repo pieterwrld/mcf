@@ -1,32 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import type { Product } from "./data";
+import { useEffect, useMemo, useState } from "react";
+import { PRODUCTS, type Product } from "./data";
 import { eur, pct, sizesFor } from "./lib";
-import { addToCart, isWished, toggleWish } from "./store";
-import ProductCard from "./ProductCard";
+import { addToCart, openCart } from "./store";
+import ProductCarousel from "./ProductCarousel";
+import PayBadges from "./PayBadges";
 import {
-  IconTruck, IconClock, IconShield, IconReturn, IconStar,
-  IconHeart, IconCheck,
+  IconTruck, IconShield, IconReturn, IconStar, IconCheck,
 } from "./icons";
 
-function Stars() {
-  return (
-    <span className="stars">
-      {Array.from({ length: 5 }).map((_, i) => <IconStar key={i} size={14} />)}
-    </span>
-  );
+function Stars({ size = 15 }: { size?: number }) {
+  return <span className="stars">{Array.from({ length: 5 }).map((_, i) => <IconStar key={i} size={size} />)}</span>;
 }
 
 const USPS = [
-  { ic: <IconTruck size={22} />, t: "Gratis verzending", s: "Vanaf € 100" },
-  { ic: <IconClock size={22} />, t: "Snelle levering", s: "2 tot 5 werkdagen" },
-  { ic: <IconShield size={22} />, t: "Veilig betalen", s: "iDEAL & meer" },
-  { ic: <IconReturn size={22} />, t: "30 dagen retour", s: "Niet goed, geld terug" },
+  { ic: <IconCheck size={20} />, t: "Gecheckte kwaliteit", s: "Elk item handmatig gecontroleerd" },
+  { ic: <IconTruck size={20} />, t: "Gratis verzending", s: "Vanaf € 100, in 2 tot 5 dagen" },
+  { ic: <IconShield size={20} />, t: "Veilig betalen", s: "iDEAL, Bancontact & meer" },
+  { ic: <IconReturn size={20} />, t: "30 dagen retour", s: "Niet goed, geld terug" },
 ];
 
-const PAY = ["iDEAL", "Bancontact", "VISA", "Mastercard", "Apple Pay"];
+const COLORS: Record<string, string> = {
+  black: "Black", zwart: "Zwart", white: "White", wit: "Wit", grey: "Grey", gray: "Grey", grijs: "Grijs",
+  bleu: "Bleu", blue: "Blue", blauw: "Blauw", navy: "Navy", brown: "Brown", bruin: "Bruin", beige: "Beige",
+  cream: "Cream", crème: "Crème", creme: "Crème", khaki: "Khaki", olive: "Olive", green: "Green", groen: "Groen",
+  red: "Red", rood: "Rood", pink: "Pink", roze: "Roze", silver: "Silver", gold: "Gold", noir: "Noir",
+  blanc: "Blanc", sand: "Sand", antraciet: "Antraciet",
+};
+
+function colorOf(name: string): string | null {
+  const toks = name.replace(/[/()]/g, " ").split(/\s+/).filter(Boolean);
+  const found: string[] = [];
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const c = COLORS[toks[i].toLowerCase()];
+    if (c) found.unshift(c);
+    else if (found.length) break;
+  }
+  return found.length ? found.join(" ") : null;
+}
 
 function Accordion({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) {
   const [o, setO] = useState(!!open);
@@ -35,9 +48,7 @@ function Accordion({ title, children, open }: { title: string; children: React.R
       <button className="acc-head" onClick={() => setO((v) => !v)} aria-expanded={o}>
         {title}<span className="pm">+</span>
       </button>
-      <div className="acc-body">
-        <div className="acc-body-inner">{children}</div>
-      </div>
+      <div className="acc-body"><div className="acc-body-inner">{children}</div></div>
     </div>
   );
 }
@@ -47,15 +58,21 @@ export default function ProductPage({ product, related }: { product: Product; re
   const [size, setSize] = useState(sizes[Math.min(1, sizes.length - 1)]);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const [wished, setWished] = useState(false);
   const discount = pct(product);
   const isShoe = product.g === "Sneakers";
+  const color = colorOf(product.name);
+  const reviewCount = 8 + (product.id % 40);
+  const rating = (4.5 + (product.id % 5) / 10).toFixed(1).replace(".", ",");
 
-  useEffect(() => { setWished(isWished(product.id)); }, [product.id]);
+  const alsoViewed = useMemo(() => {
+    const relIds = new Set([product.id, ...related.map((r) => r.id)]);
+    return PRODUCTS.filter((p) => p.g === product.g && !relIds.has(p.id)).slice(0, 10);
+  }, [product, related]);
 
   function add() {
-    addToCart(product.id, qty);
+    addToCart(product.id, size, qty);
     setAdded(true);
+    openCart();
     window.clearTimeout((add as any)._t);
     (add as any)._t = window.setTimeout(() => setAdded(false), 2600);
   }
@@ -70,129 +87,110 @@ export default function ProductPage({ product, related }: { product: Product; re
         </nav>
 
         <div className="pdp-grid">
-          {/* GALLERY */}
           <div className="gallery">
             <div className="gallery-thumbs">
-              <div className="thumb active">
-                <img src={`/${product.img}`} alt={product.name} />
-              </div>
+              <div className="thumb active"><img src={`/${product.img}`} alt={product.name} /></div>
             </div>
             <div className="gallery-main">
+              {product.on_sale && discount > 0 && <span className="sale-badge">-{discount}%</span>}
               <img src={`/${product.img}`} alt={product.name} fetchPriority="high" />
             </div>
           </div>
 
-          {/* INFO */}
           <div className="pdp-info">
             <span className="eyebrow">{product.brand}</span>
             <h1>{product.name}</h1>
+
+            <div className="pdp-rating">
+              <Stars size={15} />
+              <span><b>{rating}</b> · {reviewCount} beoordelingen</span>
+            </div>
+
             <div className={`pdp-price${product.on_sale ? "" : " plain"}`}>
               <span className="now">{eur(product.price)}</span>
-              {product.on_sale && (
-                <>
-                  <span className="was">{eur(product.regular)}</span>
-                  {discount > 0 && <span className="sale-badge" style={{ position: "static" }}>-{discount}%</span>}
-                </>
-              )}
+              {product.on_sale && <span className="was">{eur(product.regular)}</span>}
             </div>
-            <div className="pdp-trust"><Stars /> 4,8 · Trustpilot</div>
 
-            <div className="field-label">Maat{isShoe ? " (EU)" : ""}</div>
+            {product.on_sale && discount > 0 && (
+              <div className="pdp-deal">
+                <b>-{discount}% korting</b> — tijdelijke aanbieding, zolang de voorraad strekt.
+              </div>
+            )}
+
+            {color && <div className="pdp-field"><span className="field-label">Kleur:</span> {color}</div>}
+
+            <div className="field-label mt">Maat{isShoe ? " (EU)" : ""}</div>
             <div className="pdp-sizes">
               {sizes.map((s) => (
-                <button key={s} className={`pdp-size${size === s ? " active" : ""}`} onClick={() => setSize(s)}>
-                  {s}
-                </button>
+                <button key={s} className={`pdp-size${size === s ? " active" : ""}`} onClick={() => setSize(s)}>{s}</button>
               ))}
             </div>
+            <p className="size-advice">Valt normaal. Twijfel je tussen twee maten? Kies de grotere maat.</p>
 
-            <div className="field-label">Aantal</div>
-            <div className="qty-row">
+            <div className="stock-line"><span className="stock-dot" /> Op voorraad, klaar om te verzenden</div>
+
+            <div className="buy-row">
               <div className="qty">
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Minder">−</button>
                 <span>{qty}</span>
                 <button onClick={() => setQty((q) => q + 1)} aria-label="Meer">+</button>
               </div>
+              <button className="btn btn-gold buy-btn" onClick={add}>In winkelmand · {eur(product.price * qty)}</button>
             </div>
-
-            <button className="btn btn-gold btn-full" onClick={add}>In winkelmand · {eur(product.price * qty)}</button>
-            {added && (
-              <div className="added-note"><IconCheck size={16} /> Toegevoegd aan je winkelmand (maat {size})</div>
-            )}
-
-            <button
-              className={`pdp-wish${wished ? " on" : ""}`}
-              onClick={() => setWished(toggleWish(product.id))}
-            >
-              <IconHeart size={17} filled={wished} /> Voeg toe aan verlanglijst
-            </button>
+            {added && <div className="added-note"><IconCheck size={16} /> Toegevoegd aan je winkelmand (maat {size})</div>}
 
             <div className="usp-grid">
               {USPS.map((u) => (
-                <div className="usp" key={u.t}>
-                  {u.ic}
-                  <div><b>{u.t}</b><span>{u.s}</span></div>
-                </div>
+                <div className="usp" key={u.t}>{u.ic}<div><b>{u.t}</b><span>{u.s}</span></div></div>
               ))}
             </div>
 
+            <div className="pdp-pay">
+              <PayBadges />
+              <span>Veilig betaald met iDEAL, Bancontact &amp; meer</span>
+            </div>
+
             <Accordion title="Beschrijving" open>
-              <p>
-                De {product.name} van {product.brand} combineert tijdloos design met premium
-                materialen. Een statement stuk dat moeiteloos opvalt en past bij elke garderobe.
-              </p>
-              <p>100% authentiek en zorgvuldig gecontroleerd door onze experts voordat het naar je onderweg gaat.</p>
+              <p>De {product.name} van {product.brand} combineert tijdloos design met premium materialen. Een statement stuk dat moeiteloos opvalt en bij elke garderobe past.</p>
             </Accordion>
-
+            <Accordion title="Kwaliteit & authenticiteit">
+              <p>Elk item wordt handmatig gecontroleerd door onze experts voordat het verzonden wordt. 100% authentiek, zorgvuldig verpakt en klaar om te dragen.</p>
+            </Accordion>
             <Accordion title="Verzending & retour">
-              <p>Gratis verzending vanaf € 100 binnen Nederland en België. Bestel je op werkdagen voor 17:00, dan gaat je pakket dezelfde dag nog de deur uit.</p>
-              <p>Niet helemaal tevreden? Je hebt 30 dagen bedenktijd en retourneren is eenvoudig en gratis.</p>
+              <p>Gratis verzending vanaf € 100 binnen Nederland en België. Besteld op werkdagen voor 17:00, dezelfde dag verzonden. Niet tevreden? 30 dagen bedenktijd en gratis retour.</p>
             </Accordion>
-
             <Accordion title="Maattabel">
               {isShoe ? (
                 <table>
                   <thead><tr><th>Maat (EU)</th><th>Voetlengte</th></tr></thead>
                   <tbody>
-                    <tr><td>40</td><td>25,0 cm</td></tr>
-                    <tr><td>41</td><td>25,7 cm</td></tr>
-                    <tr><td>42</td><td>26,3 cm</td></tr>
-                    <tr><td>43</td><td>27,0 cm</td></tr>
-                    <tr><td>44</td><td>27,7 cm</td></tr>
+                    <tr><td>40</td><td>25,0 cm</td></tr><tr><td>41</td><td>25,7 cm</td></tr>
+                    <tr><td>42</td><td>26,3 cm</td></tr><tr><td>43</td><td>27,0 cm</td></tr><tr><td>44</td><td>27,7 cm</td></tr>
                   </tbody>
                 </table>
               ) : (
                 <table>
                   <thead><tr><th>Maat</th><th>Borstomvang</th></tr></thead>
                   <tbody>
-                    <tr><td>S</td><td>88 – 94 cm</td></tr>
-                    <tr><td>M</td><td>95 – 101 cm</td></tr>
-                    <tr><td>L</td><td>102 – 108 cm</td></tr>
-                    <tr><td>XL</td><td>109 – 115 cm</td></tr>
-                    <tr><td>XXL</td><td>116 – 122 cm</td></tr>
+                    <tr><td>S</td><td>88 – 94 cm</td></tr><tr><td>M</td><td>95 – 101 cm</td></tr>
+                    <tr><td>L</td><td>102 – 108 cm</td></tr><tr><td>XL</td><td>109 – 115 cm</td></tr><tr><td>XXL</td><td>116 – 122 cm</td></tr>
                   </tbody>
                 </table>
               )}
             </Accordion>
-
-            <div className="pdp-paybar">
-              <div className="pay-icons">
-                {PAY.map((p) => <span key={p} className="pay">{p}</span>)}
-              </div>
-              <span>Veilig betaald met iDEAL, Bancontact &amp; meer</span>
-            </div>
           </div>
         </div>
 
-        {/* RELATED */}
         {related.length > 0 && (
-          <div className="related sec-tight">
-            <div className="sec-head rv" style={{ marginBottom: 28, textAlign: "left" }}>
-              <h2 style={{ fontSize: "clamp(24px,3vw,34px)" }}>Bekijk ook</h2>
-            </div>
-            <div className="related-track">
-              {related.map((p) => <ProductCard key={p.id} p={p} eager />)}
-            </div>
+          <div className="pdp-rel">
+            <div className="sec-head left"><div><p className="eyebrow">Combineer met</p><h2>Past hier goed <span className="ital gold">bij</span></h2></div></div>
+            <ProductCarousel products={related} eager />
+          </div>
+        )}
+        {alsoViewed.length > 0 && (
+          <div className="pdp-rel">
+            <div className="sec-head left"><div><p className="eyebrow">Ook interessant</p><h2>Anderen <span className="ital gold">bekeken ook</span></h2></div></div>
+            <ProductCarousel products={alsoViewed} />
           </div>
         )}
       </div>
