@@ -5,10 +5,17 @@ import { useState } from "react";
 import { IconInstagram, IconTikTok, IconSnapchat } from "./icons";
 import PayBadges from "./PayBadges";
 
-const COLS: { title: string; links: string[] }[] = [
-  { title: "Shop", links: ["Sneakers", "Kleding", "Jassen", "Accessoires", "Sale", "Nieuwe collectie"] },
-  { title: "Klantenservice", links: ["Verzending & levering", "Retourneren", "Maattabel", "Contact", "FAQ"] },
-  { title: "Over Marca", links: ["Over ons", "Trustpilot reviews", "Instagram", "TikTok"] },
+const COLS: { title: string; links: { label: string; href: string }[] }[] = [
+  { title: "Shop", links: [
+    { label: "Sneakers", href: "/collectie/sneakers" },
+    { label: "Kleding", href: "/collectie/kleding" },
+    { label: "Jassen", href: "/collectie/jassen" },
+    { label: "Accessoires", href: "/collectie/accessoires" },
+    { label: "Sale", href: "/collectie/sale" },
+    { label: "Nieuwe collectie", href: "/collectie/nieuwe-collectie" },
+  ] },
+  { title: "Klantenservice", links: ["Verzending & levering", "Retourneren", "Maattabel", "Contact", "FAQ"].map((l) => ({ label: l, href: "#" })) },
+  { title: "Over Marca", links: ["Over ons", "Trustpilot reviews", "Instagram", "TikTok"].map((l) => ({ label: l, href: "#" })) },
 ];
 
 export default function SiteFooter() {
@@ -37,7 +44,7 @@ export default function SiteFooter() {
               </h4>
               <ul>
                 {col.links.map((l) => (
-                  <li key={l}><a href="#">{l}</a></li>
+                  <li key={l.label}><Link href={l.href}>{l.label}</Link></li>
                 ))}
               </ul>
             </div>

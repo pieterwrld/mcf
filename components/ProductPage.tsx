@@ -11,6 +11,8 @@ import {
   IconTruck, IconShield, IconReturn, IconStar, IconCheck,
 } from "./icons";
 
+const CAT_SLUG: Record<string, string> = { Sneakers: "sneakers", Kleding: "kleding", Jassen: "jassen", Accessoires: "accessoires" };
+
 function Stars({ size = 15 }: { size?: number }) {
   return <span className="stars">{Array.from({ length: 5 }).map((_, i) => <IconStar key={i} size={size} />)}</span>;
 }
@@ -19,7 +21,7 @@ const USPS = [
   { ic: <IconCheck size={20} />, t: "Gecheckte kwaliteit", s: "Elk item handmatig gecontroleerd" },
   { ic: <IconTruck size={20} />, t: "Gratis verzending", s: "Vanaf € 100, in 2 tot 5 dagen" },
   { ic: <IconShield size={20} />, t: "Veilig betalen", s: "iDEAL, Bancontact & meer" },
-  { ic: <IconReturn size={20} />, t: "30 dagen retour", s: "Niet goed, geld terug" },
+  { ic: <IconReturn size={20} />, t: "14 dagen retour", s: "Niet goed, geld terug" },
 ];
 
 const COLORS: Record<string, string> = {
@@ -82,7 +84,7 @@ export default function ProductPage({ product, related }: { product: Product; re
       <div className="wrap pdp-wrap">
         <nav className="breadcrumb" aria-label="Kruimelpad">
           <Link href="/">Home</Link><span>/</span>
-          <Link href="/#shop">{product.g}</Link><span>/</span>
+          <Link href={`/collectie/${CAT_SLUG[product.g] ?? "alle"}`}>{product.g}</Link><span>/</span>
           {product.name}
         </nav>
 
@@ -157,7 +159,7 @@ export default function ProductPage({ product, related }: { product: Product; re
               <p>Elk item wordt handmatig gecontroleerd door onze experts voordat het verzonden wordt. 100% authentiek, zorgvuldig verpakt en klaar om te dragen.</p>
             </Accordion>
             <Accordion title="Verzending & retour">
-              <p>Gratis verzending vanaf € 100 binnen Nederland en België. Besteld op werkdagen voor 17:00, dezelfde dag verzonden. Niet tevreden? 30 dagen bedenktijd en gratis retour.</p>
+              <p>Gratis verzending vanaf € 100 binnen Nederland en België. Besteld op werkdagen voor 17:00, dezelfde dag verzonden. Niet tevreden? 14 dagen bedenktijd en gratis retour.</p>
             </Accordion>
             <Accordion title="Maattabel">
               {isShoe ? (

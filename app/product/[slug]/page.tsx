@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!p) return { title: "Product niet gevonden — Marca Fashion" };
   return {
     title: `${p.name} — ${p.brand} | Marca Fashion`,
-    description: `${p.name} van ${p.brand} voor ${eur(p.price)}. Gratis verzending vanaf € 100 en 30 dagen retour bij Marca Fashion.`,
+    description: `${p.name} van ${p.brand} voor ${eur(p.price)}. Gratis verzending vanaf € 100 en 14 dagen retour bij Marca Fashion.`,
   };
 }
 

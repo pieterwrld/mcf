@@ -6,6 +6,8 @@ import { brandThumbs } from "./lib";
 import ProductCard from "./ProductCard";
 import ProductCarousel from "./ProductCarousel";
 import Carousel from "./Carousel";
+import Hero from "./Hero";
+import Reveal from "./Reveal";
 import { consumePendingFilter, onShopFilter, requestShopFilter, type ShopFilter } from "./shop";
 import {
   IconTruck, IconClock, IconShield, IconReturn, IconStar, IconArrow, IconCheck,
@@ -14,28 +16,6 @@ import {
 const TABS = ["Alle", "Sneakers", "Kleding", "Jassen", "Accessoires"];
 const PER_PAGE = 8;
 const find = (id: number) => PRODUCTS.find((p) => p.id === id)!;
-
-type Slide = {
-  img: string; eager?: boolean; eyebrow: string; a: string; em: string; sub: string;
-  btns: { label: string; f: ShopFilter }[];
-};
-const SLIDES: Slide[] = [
-  {
-    img: "/hero/slide1.webp", eager: true, eyebrow: "Nieuwe collectie · Winter 2026",
-    a: "Luxury never goes", em: "out of fashion", sub: "Ontdek de nieuwste premium collectie, met gratis verzending vanaf € 100.",
-    btns: [{ label: "Shop truien", f: { cat: "Kleding", sub: "Truien & Hoodies" } }, { label: "Shop jassen", f: { cat: "Jassen" } }],
-  },
-  {
-    img: "/hero/slide2.webp", eyebrow: "Sneakers & iconen",
-    a: "Ontdek de beste", em: "sneakers", sub: "De nieuwste drops uit de topcollecties, direct uit voorraad leverbaar.",
-    btns: [{ label: "Shop sneakers", f: { cat: "Sneakers" } }, { label: "Shop slippers", f: { cat: "Sneakers", sub: "Slippers" } }],
-  },
-  {
-    img: "/hero/slide3.webp", eyebrow: "Topmerken",
-    a: "Bekijk de", em: "bestsellers", sub: "Waar iedereen mee wegloopt, van Dior tot Louis Vuitton.",
-    btns: [{ label: "Shop bestsellers", f: { cat: "Alle" } }, { label: "Bekijk alles", f: { cat: "Alle" } }],
-  },
-];
 
 const CATS6 = [
   { label: "Sneakers", img: "/cats/sneakers.webp", tag: "Streetwear meets luxury", f: { cat: "Sneakers" } as ShopFilter },
@@ -69,20 +49,11 @@ export default function Home() {
   const [visible, setVisible] = useState(PER_PAGE);
   const shopRef = useRef<HTMLDivElement>(null);
 
-  const [slide, setSlide] = useState(0);
   const [news, setNews] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
   const bestsellers = useMemo(() => BEST_IDS.map(find), []);
   const brandTiles = useMemo(() => brandThumbs(16), []);
-
-  // hero auto-advance
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 6000);
-    return () => clearInterval(t);
-  }, []);
 
   // apply filters from nav / tiles
   useEffect(() => {
@@ -133,41 +104,8 @@ export default function Home() {
 
   return (
     <>
-      {/* 1. HERO CAROUSEL */}
-      <section className="hero">
-        <div className="hero-slides">
-          {SLIDES.map((s, i) => (
-            <div className={`hslide${i === slide ? " on" : ""}`} key={i} aria-hidden={i !== slide}>
-              <img src={s.img} alt="" fetchPriority={s.eager ? "high" : "auto"} loading={s.eager ? "eager" : "lazy"} />
-            </div>
-          ))}
-          <div className="hero-veil" />
-        </div>
-
-        <div className="wrap hero-inner">
-          <div className="hero-text" key={slide}>
-            <div className="hero-rev"><Stars size={15} green /> <span><b>1.000+</b> tevreden klanten</span></div>
-            <p className="eyebrow">{SLIDES[slide].eyebrow}</p>
-            <h1>{SLIDES[slide].a} <span className="ital gold-l">{SLIDES[slide].em}</span></h1>
-            <p className="hero-sub">{SLIDES[slide].sub}</p>
-            <div className="hero-cta">
-              <button className="btn btn-gold" onClick={() => goShop(SLIDES[slide].btns[0].f)}>{SLIDES[slide].btns[0].label}</button>
-              <button className="btn btn-outlight" onClick={() => goShop(SLIDES[slide].btns[1].f)}>{SLIDES[slide].btns[1].label}</button>
-            </div>
-          </div>
-
-          <div className="hero-usps">
-            <div className="husp"><span className="husp-ic"><IconShield size={18} /></span> Veilig betalen met iDEAL</div>
-            <div className="husp"><span className="husp-ic"><IconClock size={18} /></span> Voor 17:00 besteld, morgen in huis</div>
-          </div>
-        </div>
-
-        <div className="hero-dots">
-          {SLIDES.map((_, i) => (
-            <button key={i} className={`hdot${i === slide ? " on" : ""}`} aria-label={`Slide ${i + 1}`} onClick={() => setSlide(i)} />
-          ))}
-        </div>
-      </section>
+      {/* 1. HERO */}
+      <Hero />
 
       {/* 2. TRUST STRIP */}
       <section className="trust" id="usp">
@@ -177,7 +115,7 @@ export default function Home() {
               { ic: <IconTruck size={26} />, t: "Gratis verzending", s: "Vanaf € 100 in NL & BE" },
               { ic: <IconClock size={26} />, t: "Snelle levering", s: "In 2 tot 5 werkdagen" },
               { ic: <IconShield size={26} />, t: "Veilig betalen", s: "iDEAL, Bancontact & meer" },
-              { ic: <IconReturn size={26} />, t: "30 dagen retour", s: "Niet goed, geld terug" },
+              { ic: <IconReturn size={26} />, t: "14 dagen retour", s: "Niet goed, geld terug" },
             ].map((x, i) => (
               <div className={`trust-item rv d${i + 1}`} key={x.t}>
                 <span className="ti-ic">{x.ic}</span>
@@ -243,9 +181,9 @@ export default function Home() {
           ) : (
             <div className="grid">
               {filtered.slice(0, visible).map((p, i) => (
-                <div className="rv" key={p.id} style={{ transitionDelay: `${Math.min(i % PER_PAGE, 5) * 0.05}s` }}>
+                <Reveal key={p.id} i={i % PER_PAGE} amount={0.15}>
                   <ProductCard p={p} />
-                </div>
+                </Reveal>
               ))}
             </div>
           )}
