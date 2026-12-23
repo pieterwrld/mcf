@@ -8,17 +8,12 @@ import { addToCart, openCart } from "./store";
 import ProductCarousel from "./ProductCarousel";
 import PayBadges from "./PayBadges";
 import {
-  IconTruck, IconShield, IconReturn, IconStar, IconCheck,
+  IconTruck, IconShield, IconReturn, IconCheck,
 } from "./icons";
 
 const CAT_SLUG: Record<string, string> = { Sneakers: "sneakers", Kleding: "kleding", Jassen: "jassen", Accessoires: "accessoires" };
 
-function Stars({ size = 15 }: { size?: number }) {
-  return <span className="stars">{Array.from({ length: 5 }).map((_, i) => <IconStar key={i} size={size} />)}</span>;
-}
-
 const USPS = [
-  { ic: <IconCheck size={20} />, t: "Gecheckte kwaliteit", s: "Elk item handmatig gecontroleerd" },
   { ic: <IconTruck size={20} />, t: "Gratis verzending", s: "Vanaf € 100, in 2 tot 5 dagen" },
   { ic: <IconShield size={20} />, t: "Veilig betalen", s: "iDEAL, Bancontact & meer" },
   { ic: <IconReturn size={20} />, t: "14 dagen retour", s: "Niet goed, geld terug" },
@@ -63,8 +58,6 @@ export default function ProductPage({ product, related }: { product: Product; re
   const discount = pct(product);
   const isShoe = product.g === "Sneakers";
   const color = colorOf(product.name);
-  const reviewCount = 8 + (product.id % 40);
-  const rating = (4.5 + (product.id % 5) / 10).toFixed(1).replace(".", ",");
 
   const alsoViewed = useMemo(() => {
     const relIds = new Set([product.id, ...related.map((r) => r.id)]);
@@ -102,11 +95,6 @@ export default function ProductPage({ product, related }: { product: Product; re
           <div className="pdp-info">
             <span className="eyebrow">{product.brand}</span>
             <h1>{product.name}</h1>
-
-            <div className="pdp-rating">
-              <Stars size={15} />
-              <span><b>{rating}</b> · {reviewCount} beoordelingen</span>
-            </div>
 
             <div className={`pdp-price${product.on_sale ? "" : " plain"}`}>
               <span className="now">{eur(product.price)}</span>
@@ -154,9 +142,6 @@ export default function ProductPage({ product, related }: { product: Product; re
 
             <Accordion title="Beschrijving" open>
               <p>De {product.name} van {product.brand} combineert tijdloos design met premium materialen. Een statement stuk dat moeiteloos opvalt en bij elke garderobe past.</p>
-            </Accordion>
-            <Accordion title="Kwaliteit & authenticiteit">
-              <p>Elk item wordt handmatig gecontroleerd door onze experts voordat het verzonden wordt. 100% authentiek, zorgvuldig verpakt en klaar om te dragen.</p>
             </Accordion>
             <Accordion title="Verzending & retour">
               <p>Gratis verzending vanaf € 100 binnen Nederland en België. Besteld op werkdagen voor 17:00, dezelfde dag verzonden. Niet tevreden? 14 dagen bedenktijd en gratis retour.</p>

@@ -293,8 +293,7 @@ export default function Home() {
             <div className="edi-text rv d2">
               <p className="eyebrow">Over Marca</p>
               <h2>De meest exclusieve kleding.</h2>
-              <p>Bij Marca Fashion draait alles om kwaliteit en authenticiteit. We selecteren met zorg de meest iconische stukken van de wereldwijde topmerken, zodat jij je favorieten draagt zonder concessies.</p>
-              <p>Van statement sneakers tot tijdloze outerwear, elk item wordt met aandacht gecontroleerd en snel bij je thuisbezorgd.</p>
+              <p>Van statement sneakers tot tijdloze outerwear, je vindt het in onze collectie.</p>
               <button className="link-arrow" onClick={() => goShop({ cat: "Alle" })}>Ontdek de collectie <IconArrow /></button>
             </div>
           </div>
