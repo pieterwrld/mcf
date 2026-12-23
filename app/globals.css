@@ -222,9 +222,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; let
    ============================================================ */
 .hero { position: relative; margin-top: var(--topH); min-height: calc(100svh - var(--topH)); display: flex; align-items: center; overflow: hidden; color: #fff; }
 @media (max-width: 760px) { .hero { min-height: calc(92svh - var(--topH)); } }
-.hero-slides { position: absolute; inset: 0; z-index: 0; }
+.hero-slides { position: absolute; inset: 0; z-index: 0; background: var(--ink) url("/hero/poster.webp") center 30% / cover no-repeat; }
 .hslide { position: absolute; inset: 0; will-change: opacity, transform; }
 .hslide img { width: 100%; height: 100%; object-fit: cover; object-position: center 32%; }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
 .hero-veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(14,12,10,0.5) 0%, rgba(14,12,10,0.46) 42%, rgba(14,12,10,0.76) 100%); }
 .hero-grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.5; mix-blend-mode: overlay;
   background-image: radial-gradient(1200px 600px at 50% 0%, rgba(198,162,101,0.18), transparent 60%); }
@@ -237,13 +239,19 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; let
 .hero-h1-lines { display: flex; flex-wrap: wrap; gap: 0 0.28em; justify-content: center; }
 .hl-mask { display: inline-flex; overflow: hidden; padding-bottom: 0.08em; }
 .hl-word { display: inline-block; }
-.hl-word.uline { color: var(--gold-l); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 11px; }
+.hl-word.hl-gold { color: var(--gold-l); font-style: italic; font-weight: 500; }
 .hero-sub { font-size: clamp(15px, 1.5vw, 18px); color: rgba(255,255,255,0.86); max-width: 520px; margin: 0 auto 30px; font-weight: 300; }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 @media (max-width: 560px) {
   .hero-cta { flex-wrap: nowrap; gap: 10px; width: 100%; max-width: 420px; }
   .hero-cta .btn { flex: 1 1 0; min-width: 0; padding: 14px 8px; font-size: 11.5px; letter-spacing: 0.07em; }
 }
+.hero-usps { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: center; margin-top: 22px; }
+.hero-usps .husp { display: inline-flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0.02em; color: rgba(255,255,255,0.9); }
+.hero-usps .husp svg { color: var(--gold-l); flex-shrink: 0; }
+.hero-usps .husp b { font-weight: 600; color: #fff; }
+@media (max-width: 420px) { .hero-usps { gap: 8px 16px; } .hero-usps .husp { font-size: 12px; } }
+
 /* bottom bar: slide counter + progress (left), arrows (right) */
 .hero-bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 26px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .hero-count { display: flex; align-items: center; gap: 14px; font-family: var(--sans); font-size: 12px; letter-spacing: 0.1em; color: rgba(255,255,255,0.8); }
@@ -732,3 +740,102 @@ html.lenis, html.lenis body { height: auto; }
 .chips-label { flex-shrink: 0; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); margin-right: 4px; align-self: center; }
 .coll-bar { margin-top: 18px; }
 .coll-clear { margin-left: 12px; }
+
+/* ============================================================
+   WAAROM MARCA (editorial USP band)
+   ============================================================ */
+.why { position: relative; padding: 76px 0; overflow: hidden; color: #fff; isolation: isolate; }
+.why-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -2; }
+.why-veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14,12,10,0.78) 0%, rgba(14,12,10,0.66) 50%, rgba(14,12,10,0.8) 100%); }
+.why .sec-head h2 { color: #fff; }
+.eyebrow.light { color: var(--gold-l); }
+.why-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 760px; margin: 34px auto 0; }
+.why-item { display: flex; align-items: center; gap: 16px; padding: 22px; border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; background: rgba(255,255,255,0.04); backdrop-filter: blur(2px); }
+.why-ic { flex-shrink: 0; width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--gold-l); border: 1px solid rgba(198,162,101,0.4); background: rgba(198,162,101,0.1); }
+.why-item b { display: block; font-family: var(--serif); font-size: 18px; font-weight: 500; margin-bottom: 3px; }
+.why-item span { font-size: 13.5px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+@media (max-width: 620px) {
+  .why { padding: 56px 0; }
+  .why-grid { grid-template-columns: 1fr; gap: 12px; max-width: 420px; }
+  .why-item { padding: 16px 18px; gap: 14px; }
+  .why-ic { width: 46px; height: 46px; }
+  .why-item b { font-size: 16px; }
+}
+
+/* ============================================================
+   PRODUCT PAGE: PostNL strip, checkout trust, sticky cart
+   ============================================================ */
+.postnl-strip { position: relative; display: flex; align-items: center; gap: 10px; justify-content: center; margin: 15px 0 5px; padding: 11px 16px; border-radius: 10px; background: #e8f5e9; color: #1b5e20; font-size: 13.5px; overflow: hidden; }
+.postnl-strip b { font-weight: 600; }
+.postnl-ic { display: inline-flex; color: #2e9b5b; flex-shrink: 0; }
+.postnl-strip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.6) 50%, transparent 80%); transform: translateX(-100%); animation: pn-shimmer 3s ease-in-out infinite; }
+@keyframes pn-shimmer { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
+
+.checkout-trust { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.checkout-trust > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mut); }
+.checkout-trust > span svg { color: var(--green); }
+
+.pdp-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: none; align-items: center; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(248,244,237,0.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line); box-shadow: 0 -4px 20px rgba(14,12,10,0.08); transform: translateY(110%); transition: transform 0.3s var(--ease); }
+.pdp-sticky.show { transform: translateY(0); }
+.pss-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pss-name { font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pss-price { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--ink); }
+.pdp-sticky .btn { flex-shrink: 0; padding: 13px 22px; }
+@media (max-width: 760px) { .pdp-sticky { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .postnl-strip::after { display: none; } }
+
+/* product card urgency */
+.card-urgency { display: inline-block; margin-top: 5px; font-size: 11px; letter-spacing: 0.02em; color: #b4452f; font-weight: 500; }
+
+/* ============================================================
+   WHATSAPP FLOAT
+   ============================================================ */
+.wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 55; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.22); transition: transform 0.2s var(--ease), box-shadow 0.2s; }
+.wa-float:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 26px rgba(0,0,0,0.3); }
+.wa-tip { position: absolute; right: 64px; top: 50%; transform: translateY(-50%) translateX(6px); white-space: nowrap; background: var(--ink); color: #fff; font-size: 12.5px; padding: 8px 12px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.wa-float:hover .wa-tip { opacity: 1; transform: translateY(-50%) translateX(0); }
+@media (max-width: 760px) { .wa-float { width: 50px; height: 50px; right: 14px; bottom: 96px; } .wa-tip { display: none; } }
+
+/* ============================================================
+   NEWSLETTER POPUP
+   ============================================================ */
+.np-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(14,12,10,0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: np-fade 0.3s ease; }
+@keyframes np-fade { from { opacity: 0; } to { opacity: 1; } }
+.np { position: relative; width: 100%; max-width: 420px; background: var(--ink); color: #fff; border: 1px solid rgba(198,162,101,0.35); border-radius: 16px; padding: 38px 30px 30px; text-align: center; animation: np-pop 0.4s var(--ease); }
+@keyframes np-pop { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+.np-close { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; border-radius: 50%; color: rgba(255,255,255,0.7); font-size: 22px; line-height: 1; border: 1px solid rgba(255,255,255,0.18); }
+.np-close:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+.np-eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-l); margin-bottom: 10px; }
+.np h3 { font-family: var(--serif); font-size: 27px; font-weight: 500; line-height: 1.15; }
+.np-sub { margin: 12px 0 20px; font-size: 14px; color: rgba(255,255,255,0.75); }
+.np-form { display: flex; flex-direction: column; gap: 10px; }
+.np-form input { width: 100%; padding: 14px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-family: var(--sans); font-size: 14px; }
+.np-form input::placeholder { color: rgba(255,255,255,0.5); }
+.np-decline { display: block; margin: 14px auto 0; font-size: 12.5px; color: rgba(255,255,255,0.55); text-decoration: underline; }
+.np-done h3 { font-family: var(--serif); font-size: 26px; color: var(--gold-l); }
+.np-done p { margin-top: 8px; color: rgba(255,255,255,0.8); }
+@media (prefers-reduced-motion: reduce) { .np-overlay, .np { animation: none; } }
+
+/* ============================================================
+   MOBILE OVERFLOW FIXES (product + collection)
+   ============================================================ */
+@media (max-width: 760px) {
+  .pdp-grid { grid-template-columns: 1fr; }
+  .pdp-sizes { flex-wrap: wrap; }
+  .gallery, .gallery-main, .pdp-info { max-width: 100%; min-width: 0; }
+  .gallery-main img { width: 100%; height: auto; }
+  .coll-body .chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+  .coll-body .chips::-webkit-scrollbar { display: none; }
+  .coll-body .chips .chip { flex: 0 0 auto; }
+  .coll-brands .chips-label { display: none; }
+}
+
+/* ============================================================
+   BRAND LOGO WALL (wordmark tiles)
+   ============================================================ */
+.brand-logo-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 210px; height: 118px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.22s var(--ease), box-shadow 0.22s var(--ease), transform 0.22s var(--ease); }
+.brand-logo-tile:hover { border-color: var(--gold); box-shadow: 0 10px 26px rgba(14,12,10,0.08); transform: translateY(-3px); }
+.blt-mark { font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); text-align: center; line-height: 1.1; }
+.brand-logo-tile:hover .blt-mark { color: var(--gold-d); }
+.blt-ct { font-family: var(--sans); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); }
+@media (max-width: 560px) { .brand-logo-tile { width: 164px; height: 104px; } .blt-mark { font-size: 18px; } }

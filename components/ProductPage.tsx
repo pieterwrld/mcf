@@ -1,17 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PRODUCTS, type Product } from "./data";
 import { eur, pct, sizesFor } from "./lib";
 import { addToCart, openCart } from "./store";
 import ProductCarousel from "./ProductCarousel";
 import PayBadges from "./PayBadges";
+import WhyMarca from "./WhyMarca";
 import {
   IconTruck, IconShield, IconReturn, IconCheck,
 } from "./icons";
 
 const CAT_SLUG: Record<string, string> = { Sneakers: "sneakers", Kleding: "kleding", Jassen: "jassen", Accessoires: "accessoires" };
+
+const WINTER = new Set(["Jassen", "Truien & Hoodies"]);
+const SUMMER = new Set(["Shorts"]);
+function seasonClash(a: string, b: string) {
+  return (WINTER.has(a) && SUMMER.has(b)) || (SUMMER.has(a) && WINTER.has(b));
+}
 
 const USPS = [
   { ic: <IconTruck size={20} />, t: "Gratis verzending", s: "Vanaf € 100, in 2 tot 5 dagen" },
@@ -58,18 +65,45 @@ export default function ProductPage({ product, related }: { product: Product; re
   const discount = pct(product);
   const isShoe = product.g === "Sneakers";
   const color = colorOf(product.name);
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [showSticky, setShowSticky] = useState(false);
+  const addTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // cross-sell: same brand (other category) first, then same category, never a season clash
+  const combineWith = useMemo(() => {
+    const seen = new Set<number>([product.id]);
+    const out: Product[] = [];
+    const push = (p: Product) => {
+      if (seen.has(p.id) || seasonClash(product.sub, p.sub)) return;
+      seen.add(p.id); out.push(p);
+    };
+    PRODUCTS.filter((p) => p.brand === product.brand && p.g !== product.g).forEach(push);
+    related.forEach(push);
+    PRODUCTS.filter((p) => p.g === product.g).forEach(push);
+    PRODUCTS.forEach(push);
+    return out.slice(0, 10);
+  }, [product, related]);
 
   const alsoViewed = useMemo(() => {
-    const relIds = new Set([product.id, ...related.map((r) => r.id)]);
-    return PRODUCTS.filter((p) => p.g === product.g && !relIds.has(p.id)).slice(0, 10);
-  }, [product, related]);
+    const excl = new Set<number>([product.id, ...combineWith.map((r) => r.id)]);
+    return PRODUCTS.filter((p) => p.g === product.g && !excl.has(p.id) && !seasonClash(product.sub, p.sub)).slice(0, 10);
+  }, [product, combineWith]);
+
+  // sticky mobile add-to-cart: show once the main buy button scrolls out of view
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShowSticky(!e.isIntersecting), { rootMargin: "-40px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   function add() {
     addToCart(product.id, size, qty);
     setAdded(true);
     openCart();
-    window.clearTimeout((add as any)._t);
-    (add as any)._t = window.setTimeout(() => setAdded(false), 2600);
+    if (addTimer.current) clearTimeout(addTimer.current);
+    addTimer.current = setTimeout(() => setAdded(false), 2600);
   }
 
   return (
@@ -119,7 +153,12 @@ export default function ProductPage({ product, related }: { product: Product; re
 
             <div className="stock-line"><span className="stock-dot" /> Op voorraad, klaar om te verzenden</div>
 
-            <div className="buy-row">
+            <div className="postnl-strip">
+              <span className="postnl-ic"><IconTruck size={17} /></span>
+              <span>Voor 17:00 besteld, <b>morgen in huis</b></span>
+            </div>
+
+            <div className="buy-row" ref={buyRef}>
               <div className="qty">
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Minder">−</button>
                 <span>{qty}</span>
@@ -129,15 +168,15 @@ export default function ProductPage({ product, related }: { product: Product; re
             </div>
             {added && <div className="added-note"><IconCheck size={16} /> Toegevoegd aan je winkelmand (maat {size})</div>}
 
+            <div className="checkout-trust">
+              <PayBadges />
+              <span><IconShield size={14} /> Veilig afrekenen</span>
+            </div>
+
             <div className="usp-grid">
               {USPS.map((u) => (
                 <div className="usp" key={u.t}>{u.ic}<div><b>{u.t}</b><span>{u.s}</span></div></div>
               ))}
-            </div>
-
-            <div className="pdp-pay">
-              <PayBadges />
-              <span>Veilig betaald met iDEAL, Bancontact &amp; meer</span>
             </div>
 
             <Accordion title="Beschrijving" open>
@@ -168,10 +207,10 @@ export default function ProductPage({ product, related }: { product: Product; re
           </div>
         </div>
 
-        {related.length > 0 && (
+        {combineWith.length > 0 && (
           <div className="pdp-rel">
             <div className="sec-head left"><div><p className="eyebrow">Combineer met</p><h2>Past hier goed <span className="ital gold">bij</span></h2></div></div>
-            <ProductCarousel products={related} eager />
+            <ProductCarousel products={combineWith} eager />
           </div>
         )}
         {alsoViewed.length > 0 && (
@@ -180,6 +219,16 @@ export default function ProductPage({ product, related }: { product: Product; re
             <ProductCarousel products={alsoViewed} />
           </div>
         )}
+      </div>
+
+      <WhyMarca />
+
+      <div className={`pdp-sticky${showSticky ? " show" : ""}`} aria-hidden={!showSticky}>
+        <div className="pss-info">
+          <span className="pss-name">{product.name}</span>
+          <span className="pss-price">{eur(product.price * qty)}</span>
+        </div>
+        <button className="btn btn-gold" onClick={add}>In winkelmand</button>
       </div>
     </div>
   );

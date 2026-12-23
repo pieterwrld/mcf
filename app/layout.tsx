@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Reveals from "@/components/Reveals";
 import CartDrawer from "@/components/CartDrawer";
 import SmoothScroll from "@/components/SmoothScroll";
+import SiteExtras from "@/components/SiteExtras";
 
 export const metadata: Metadata = {
   title: "Marca Fashion — Luxury Fashion & Premium Merken",
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartDrawer />
         <Reveals />
         <SmoothScroll />
+        <SiteExtras />
       </body>
     </html>
   );

@@ -33,6 +33,7 @@ export default function ProductCard({ p, eager = false }: { p: Product; eager?: 
             <span>{eur(p.price)}</span>
           )}
         </div>
+        {p.on_sale && <span className="card-urgency">Tijdelijke aanbieding</span>}
       </div>
     </article>
   );

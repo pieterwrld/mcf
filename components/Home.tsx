@@ -8,6 +8,7 @@ import ProductCarousel from "./ProductCarousel";
 import Carousel from "./Carousel";
 import Hero from "./Hero";
 import Reveal from "./Reveal";
+import WhyMarca from "./WhyMarca";
 import { consumePendingFilter, onShopFilter, requestShopFilter, type ShopFilter } from "./shop";
 import {
   IconTruck, IconClock, IconShield, IconReturn, IconStar, IconArrow, IconCheck,
@@ -19,11 +20,11 @@ const find = (id: number) => PRODUCTS.find((p) => p.id === id)!;
 
 const CATS6 = [
   { label: "Sneakers", img: "/cats/sneakers.webp", tag: "Streetwear meets luxury", f: { cat: "Sneakers" } as ShopFilter },
+  { label: "Jassen", img: "/products/26869.webp", tag: "Iconic outerwear", f: { cat: "Jassen" } as ShopFilter },
+  { label: "Truien & Hoodies", img: "/products/30047.webp", tag: "Premium knitwear", f: { cat: "Kleding", sub: "Truien & Hoodies" } as ShopFilter },
   { label: "T-Shirts", img: "/cats/tshirts.webp", tag: "Premium essentials", f: { cat: "Kleding", sub: "T-Shirts" } as ShopFilter },
-  { label: "Polo's", img: "/cats/polos.webp", tag: "Tijdloos geklede stijl", f: { cat: "Kleding", sub: "Polo's" } as ShopFilter },
   { label: "Accessoires", img: "/cats/accessoires.webp", tag: "De finishing touch", f: { cat: "Accessoires" } as ShopFilter },
-  { label: "Horloges", img: "/cats/horloges.webp", tag: "Statement op je pols", f: { cat: "Accessoires" } as ShopFilter },
-  { label: "Dames", img: "/cats/dames.webp", tag: "Exclusief voor haar", f: { cat: "Alle", gender: "dames" } as ShopFilter },
+  { label: "Shorts", img: "/products/32467.webp", tag: "Zomer essentials", f: { cat: "Kleding", sub: "Shorts" } as ShopFilter },
 ];
 
 const REVIEWS = [
@@ -130,7 +131,6 @@ export default function Home() {
       <section className="sec" id="shop" ref={shopRef} style={{ scrollMarginTop: "var(--topH)" }}>
         <div className="wrap">
           <div className="sec-head rv">
-            <p className="eyebrow">Onze webshop</p>
             <h2>Shop de <span className="ital gold">collectie</span></h2>
             <p>Filter op categorie en merk, en vind precies wat je zoekt.</p>
           </div>
@@ -220,6 +220,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 4b. WAAROM MARCA FASHION */}
+      <WhyMarca />
+
       {/* 5. REVIEWS (carousel) */}
       <section className="sec">
         <div className="wrap">
@@ -259,10 +262,9 @@ export default function Home() {
         <div className="wrap-wide rv">
           <Carousel gap={14}>
             {brandTiles.map((b) => (
-              <button key={b.brand} className="brand-tile car-brand" onClick={() => goShop({ cat: "Alle", brand: b.brand })} aria-label={`Shop ${b.brand}`}>
-                <span className="bt-thumb"><img src={`/${b.img}`} alt={b.brand} loading="lazy" /></span>
-                <b>{b.brand}</b>
-                <span className="bt-ct">{b.count} {b.count === 1 ? "item" : "items"}</span>
+              <button key={b.brand} className="brand-logo-tile car-brand" onClick={() => goShop({ cat: "Alle", brand: b.brand })} aria-label={`Shop ${b.brand}`}>
+                <span className="blt-mark">{b.brand}</span>
+                <span className="blt-ct">{b.count} {b.count === 1 ? "item" : "items"}</span>
               </button>
             ))}
           </Carousel>
@@ -289,7 +291,7 @@ export default function Home() {
       <section className="sec" style={{ background: "var(--cream)" }}>
         <div className="wrap">
           <div className="editorial">
-            <div className="edi-img rv"><img src={`/${find(26499).img}`} alt="Marca Fashion editorial" loading="lazy" /></div>
+            <div className="edi-img rv"><img src="/over/over.webp" alt="Marca Fashion editorial" loading="lazy" /></div>
             <div className="edi-text rv d2">
               <p className="eyebrow">Over Marca</p>
               <h2>De meest exclusieve kleding.</h2>
