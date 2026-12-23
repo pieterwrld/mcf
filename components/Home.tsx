@@ -21,28 +21,28 @@ type Slide = {
 };
 const SLIDES: Slide[] = [
   {
-    img: "/hero/slide1.webp", eager: true, eyebrow: "Sneakers & iconen",
+    img: "/hero/slide1.webp", eager: true, eyebrow: "Nieuwe collectie · Winter 2026",
+    a: "Luxury never goes", em: "out of fashion", sub: "Ontdek de nieuwste premium collectie, met gratis verzending vanaf € 100.",
+    btns: [{ label: "Shop truien", f: { cat: "Kleding", sub: "Truien & Hoodies" } }, { label: "Shop jassen", f: { cat: "Jassen" } }],
+  },
+  {
+    img: "/hero/slide2.webp", eyebrow: "Sneakers & iconen",
     a: "Ontdek de beste", em: "sneakers", sub: "De nieuwste drops uit de topcollecties, direct uit voorraad leverbaar.",
     btns: [{ label: "Shop sneakers", f: { cat: "Sneakers" } }, { label: "Shop slippers", f: { cat: "Sneakers", sub: "Slippers" } }],
   },
   {
-    img: "/hero/slide2.webp", eyebrow: "Marca Fashion",
-    a: "De meest exclusieve", em: "kleding", sub: "De nieuwste collectie merkkleding, van de allerbeste kwaliteit.",
-    btns: [{ label: "Shop t-shirts", f: { cat: "Kleding", sub: "T-Shirts" } }, { label: "Shop kleding", f: { cat: "Kleding" } }],
-  },
-  {
-    img: "/hero/slide3.webp", eyebrow: "Bestsellers",
-    a: "Bekijk de", em: "bestsellers", sub: "Waar iedereen mee wegloopt, nu scherp geprijsd.",
-    btns: [{ label: "Shop alles", f: { cat: "Alle" } }, { label: "Shop sale", f: { cat: "Alle", sale: true } }],
+    img: "/hero/slide3.webp", eyebrow: "Topmerken",
+    a: "Bekijk de", em: "bestsellers", sub: "Waar iedereen mee wegloopt, van Dior tot Louis Vuitton.",
+    btns: [{ label: "Shop bestsellers", f: { cat: "Alle" } }, { label: "Bekijk alles", f: { cat: "Alle" } }],
   },
 ];
 
 const CATS6 = [
   { label: "Sneakers", img: "/cats/sneakers.webp", tag: "Streetwear meets luxury", f: { cat: "Sneakers" } as ShopFilter },
   { label: "T-Shirts", img: "/cats/tshirts.webp", tag: "Premium essentials", f: { cat: "Kleding", sub: "T-Shirts" } as ShopFilter },
-  { label: "Truien & Hoodies", img: "/cats/truien.webp", tag: "Warm en iconisch", f: { cat: "Kleding", sub: "Truien & Hoodies" } as ShopFilter },
-  { label: "Jassen", img: "/cats/jassen.webp", tag: "Iconic outerwear", f: { cat: "Jassen" } as ShopFilter },
-  { label: "Accessoires", img: "/cats/tassen.webp", tag: "De finishing touch", f: { cat: "Accessoires" } as ShopFilter },
+  { label: "Polo's", img: "/cats/polos.webp", tag: "Tijdloos geklede stijl", f: { cat: "Kleding", sub: "Polo's" } as ShopFilter },
+  { label: "Accessoires", img: "/cats/accessoires.webp", tag: "De finishing touch", f: { cat: "Accessoires" } as ShopFilter },
+  { label: "Horloges", img: "/cats/horloges.webp", tag: "Statement op je pols", f: { cat: "Accessoires" } as ShopFilter },
   { label: "Dames", img: "/cats/dames.webp", tag: "Exclusief voor haar", f: { cat: "Alle", gender: "dames" } as ShopFilter },
 ];
 
@@ -192,8 +192,8 @@ export default function Home() {
       <section className="sec" id="shop" ref={shopRef} style={{ scrollMarginTop: "var(--topH)" }}>
         <div className="wrap">
           <div className="sec-head rv">
-            <p className="eyebrow">De collectie</p>
-            <h2>Shop op <span className="ital gold">merk & stijl</span></h2>
+            <p className="eyebrow">Onze webshop</p>
+            <h2>Shop de <span className="ital gold">collectie</span></h2>
             <p>Filter op categorie en merk, en vind precies wat je zoekt.</p>
           </div>
 
