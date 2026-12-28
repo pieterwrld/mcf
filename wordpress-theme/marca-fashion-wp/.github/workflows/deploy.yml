@@ -1,0 +1,47 @@
+name: Deploy theme to Hostinger
+
+# Pushes the theme to your Hostinger WordPress over SSH on every push to main.
+# Set these repository secrets first (Settings > Secrets and variables > Actions):
+#   SSH_HOST     e.g. 123.45.67.89   (Hostinger SSH IP)
+#   SSH_USER     e.g. u123456789      (Hostinger SSH username)
+#   SSH_PORT     e.g. 65002           (Hostinger SSH port)
+#   SSH_KEY      the PRIVATE key whose public key you added in hPanel > SSH
+#   DEPLOY_PATH  e.g. domains/marcafashion.nl/public_html/wp-content/themes/marca-fashion/
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.SSH_PORT }}" -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Deploy with rsync
+        run: |
+          rsync -avz --delete \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'node_modules' \
+            --exclude '.gitignore' \
+            --exclude 'deploy.sh' \
+            --exclude '*.md' \
+            -e "ssh -p ${{ secrets.SSH_PORT }} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            ./ "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.DEPLOY_PATH }}"
+
+      - name: Done
+        run: echo "Deployed to ${{ secrets.DEPLOY_PATH }} on ${{ secrets.SSH_HOST }}"

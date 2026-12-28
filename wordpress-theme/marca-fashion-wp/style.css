@@ -1,0 +1,19 @@
+/*
+Theme Name: Marca Fashion
+Theme URI: https://marcafashion.nl
+Author: Marca Fashion
+Author URI: https://marcafashion.nl
+Description: Premium luxury fashion theme for Marca Fashion, built on WooCommerce. Includes a custom MF Manager dashboard, editorial homepage, filterable shop, and a conversion focused product page. Brand palette gold/paper, EB Garamond + Jost.
+Version: 1.0.0
+Requires at least: 6.3
+Tested up to: 6.7
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: marca-fashion
+WC requires at least: 8.0
+WC tested up to: 9.5
+*/
+
+/* The full design system lives in assets/css/marca.css (enqueued in inc/setup.php).
+   This file only carries the required WordPress theme header above. */
